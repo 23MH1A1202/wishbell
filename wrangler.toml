@@ -1,0 +1,20 @@
+name = "wishbell"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wishbell"
+database_id = "PASTE_ID_FROM_d1_create"
+
+[vars]
+VAPID_PUBLIC = "PASTE_PUBLIC_KEY"
+VAPID_SUBJECT = "mailto:you@example.com"
+# The private key is a secret: npx wrangler secret put VAPID_PRIVATE

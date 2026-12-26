@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wishbell</title>
+<meta name="theme-color" content="#f8f9ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Wishbell</h1>
+  <button class="icon" id="settingsBtn" aria-label="Reminder settings">
+    <svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1l-2-2Z"/></svg>
+  </button>
+</header>
+
+<main>
+  <button id="alertBanner" class="banner" hidden></button>
+  <section id="hero"></section>
+  <nav id="chips" aria-label="Groups"></nav>
+  <ul id="list"></ul>
+</main>
+
+<button id="addBtn" class="fab"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Add</button>
+
+<dialog id="editDialog">
+  <form id="editForm">
+    <h2 id="editTitle">New date</h2>
+    <div class="seg" id="typeSeg">
+      <label><input type="radio" name="type" value="birthday" checked><span>Birthday</span></label>
+      <label><input type="radio" name="type" value="anniversary"><span>Anniversary</span></label>
+      <label><input type="radio" name="type" value="other"><span>Other</span></label>
+    </div>
+    <input name="label" placeholder="Occasion name, e.g. work anniversary" maxlength="40" hidden>
+    <input name="name" placeholder="Name" maxlength="50" required autocomplete="off">
+    <div class="row3">
+      <select name="day" required aria-label="Day"></select>
+      <select name="month" required aria-label="Month"></select>
+      <input name="year" inputmode="numeric" pattern="(19|20)[0-9]{2}" maxlength="4" placeholder="Year" aria-label="Year, optional">
+    </div>
+    <div class="phone">
+      <input name="phone" type="tel" placeholder="WhatsApp number (optional)" maxlength="20">
+      <button type="button" class="tonal" id="pickContact" hidden>Contacts</button>
+    </div>
+    <div class="pills" id="groupPick"></div>
+    <div class="actions">
+      <button type="button" class="text danger" id="deleteBtn" hidden>Delete</button>
+      <span></span>
+      <button type="button" class="text" data-close>Cancel</button>
+      <button class="filled">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="wishDialog">
+  <div class="body">
+    <div class="who"><h2 id="wishName"></h2><p id="wishInfo"></p></div>
+    <div class="pills" id="suggestions"></div>
+    <textarea id="message" rows="4" aria-label="Your message"></textarea>
+    <a id="sendBtn" class="filled wide glow" target="_blank" rel="noopener">Open in WhatsApp</a>
+    <details>
+      <summary>Send it later</summary>
+      <ol>
+        <li>Tap <b>Open in WhatsApp</b>. Your message is filled in.</li>
+        <li><b>Press and hold</b> the send button.</li>
+        <li>Pick the date and time.</li>
+      </ol>
+      <p class="hint" id="laterHint"></p>
+    </details>
+    <div class="actions">
+      <button type="button" class="text" id="editBtn">Edit</button>
+      <span></span>
+      <button type="button" class="text" data-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="settingsDialog">
+  <div class="body">
+    <h2>Reminders</h2>
+    <p class="hint">You get one the day before and one on the day.</p>
+    <label class="timeRow">Time <input type="time" id="timeInput" required></label>
+    <button class="filled wide" id="enableBtn">Turn on notifications</button>
+    <button class="tonal wide" id="testBtn" hidden>Send a test</button>
+    <p class="hint" id="status" role="status"></p>
+    <button class="tonal wide" id="icsBtn">Add to my calendar too</button>
+    <div class="actions">
+      <button class="text" id="exportBtn">Back up</button>
+      <label class="text button">Restore<input type="file" id="importInput" accept="application/json,.json" hidden></label>
+      <span></span>
+      <button class="text" data-close>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
