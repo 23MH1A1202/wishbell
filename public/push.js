@@ -7,7 +7,7 @@ export const supported = () => 'serviceWorker' in navigator && 'PushManager' in 
 
 async function api(path, method = 'GET', body) {
   const res = await fetch(`./api/${path}`, { method, headers: body && { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
-  if (!res.ok) throw new Error(`Server said ${res.status}`);
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Server said ${res.status}`);
   return res.json();
 }
 
