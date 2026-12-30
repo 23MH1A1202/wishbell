@@ -3,7 +3,7 @@ import { sendPush } from './webpush.js';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 // Only real push services, so the server cannot be used to call arbitrary URLs.
-const HOSTS = [/^fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/];
+const HOSTS = [/^fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/, /^jmt17\.google\.com$/];
 export function validSub(s) {
   try {
     const u = new URL(s.endpoint);
@@ -19,7 +19,7 @@ async function api(request, env, path) {
   if (+request.headers.get('content-length') > 600_000) return json({ error: 'too large' }, 413);
   const body = await request.json().catch(() => null);
   const sub = body?.subscription;
-  if (!validSub(sub)) return json({ error: 'bad subscription' }, 400);
+    if (!validSub(sub)) return json({ error: `Push service not allowed: ${String(sub?.endpoint).split('/')[2]}` }, 400);
 
   if (path === '/api/test' && request.method === 'POST') {
     const res = await sendPush(sub, { title: 'Wishbell works 🎉', body: 'Reminders will arrive like this.', tag: 'test', url: './' }, env, 600);
