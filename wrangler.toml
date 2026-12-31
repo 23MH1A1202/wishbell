@@ -2,6 +2,10 @@ name = "wishbell"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
+# Reads messy text in the import chat. Included in the free plan.
+[ai]
+binding = "AI"
+
 [assets]
 directory = "public"
 binding = "ASSETS"

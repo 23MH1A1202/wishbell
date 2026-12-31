@@ -2,43 +2,40 @@
 
 Birthday, anniversary and occasion reminders with one-tap WhatsApp wishes. No framework, no build step.
 
-## Deploy (free Cloudflare account, one time)
+- Reminders the day before and on the day, even when the app is closed
+- Import assistant: paste a list, CSV or contacts file
+- Suggested wishes, opened straight in WhatsApp
+- Groups, search, light and dark themes, backup and calendar export
+
+## Deploy
 
     npm install
-    npx wrangler login
-    npx wrangler d1 create wishbell        # copy the database_id into wrangler.toml
-    npm run db                             # creates the tables
-    npm run keys                           # prints two keys
-    # put VAPID_PUBLIC and your email in wrangler.toml
-    npx wrangler secret put VAPID_PRIVATE  # paste the private key
     npm run deploy
 
-Open the https URL on your phone, then "Add to Home screen" (required on iPhone for notifications).
-Tap the bell, choose "Turn on notifications", then "Send a test".
+First-time setup on a new Cloudflare account:
 
-Keep the same keys forever. New keys break existing subscriptions.
+    npx wrangler login
+    npx wrangler d1 create wishbell        # put the database_id in wrangler.toml
+    npm run db
+    npm run keys                           # put VAPID_PUBLIC and your email in wrangler.toml
+    npm run deploy
+    npx wrangler secret put VAPID_PRIVATE
 
-## Run locally
+Keep the same keys forever. Editing on GitHub does not update the live site; deploy after pulling.
 
-Put `VAPID_PRIVATE=...` in `.dev.vars`, then:
+## Develop
 
-    npx wrangler d1 execute wishbell --local --file=schema.sql
-    npm run dev
-    npm test            # Node 22 or newer
-
-## How reminders work
-
-The phone works out every reminder time (day before and on the day, in your time zone) and uploads them.
-A cron job on the server checks every minute and sends what is due. Failed sends are retried until midnight.
-If you travel to another time zone, open the app once so the times update.
+    npm test       # Node 22 or newer
+    npm run dev    # needs .dev.vars with VAPID_PRIVATE; the AI binding needs a Cloudflare login
 
 ## Privacy
 
-Names, list IDs, reminder text (which can include the age) and times are stored on your server.
-Phone numbers and your messages stay on the phone. Back up from the bell menu.
+The server stores names, list IDs, reminder text and times. Phone numbers stay on the phone.
+The import assistant reads simple lines on the phone. Other lines are sent to Cloudflare Workers AI
+with phone numbers hidden, and the Worker does not store them.
 
 ## Limits
 
-- Delivery depends on the phone. On Android, set Chrome / Wishbell battery use to unrestricted.
-- WhatsApp gives websites no way to schedule or send. Press and hold send inside WhatsApp (10 minutes to 14 days ahead).
-- The server sends up to 15 reminders a minute, which suits you and a few friends, not a public launch.
+- Delivery depends on the phone. Set the browser's battery use to unrestricted on Android.
+- WhatsApp cannot be scheduled by a website. Press and hold send inside WhatsApp.
+- Workers AI has a free daily allowance. When it runs out, simple lines still import.

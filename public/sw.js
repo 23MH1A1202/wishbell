@@ -1,5 +1,5 @@
-const CACHE = 'wishbell-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'dates.js', 'shapes.js', 'push.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'wishbell-v2';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'dates.js', 'shapes.js', 'push.js', 'import.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

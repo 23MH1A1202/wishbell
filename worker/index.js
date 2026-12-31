@@ -1,4 +1,5 @@
 import { sendPush } from './webpush.js';
+import { parseWithAI } from './parse.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -18,12 +19,30 @@ async function api(request, env, path) {
   if (path === '/api/key') return json({ key: env.VAPID_PUBLIC });
   if (+request.headers.get('content-length') > 600_000) return json({ error: 'too large' }, 413);
   const body = await request.json().catch(() => null);
+
+  if (path === '/api/parse' && request.method === 'POST') {
+    if (request.headers.get('origin') !== new URL(request.url).origin) return json({ error: 'not allowed' }, 403);
+    const text = typeof body?.text === 'string' ? body.text : '';
+    if (!text || text.length > 4000) return json({ error: 'Send between 1 and 4000 characters.' }, 400);
+    try {
+      return json({ people: await parseWithAI(env, text) });
+    } catch (e) {
+      console.log('parse failed', e.message);
+      return json({ error: 'The assistant is busy or today’s free AI limit is used up.' }, 503);
+    }
+  }
+
   const sub = body?.subscription;
     if (!validSub(sub)) return json({ error: `Push service not allowed: ${String(sub?.endpoint).split('/')[2]}` }, 400);
 
-  if (path === '/api/test' && request.method === 'POST') {
-    const res = await sendPush(sub, { title: 'Wishbell works 🎉', body: 'Reminders will arrive like this.', tag: 'test', url: './' }, env, 600);
+  if (path === '/api/welcome' && request.method === 'POST') {
+    const res = await sendPush(sub, { title: 'Reminders are on 🎉', body: 'You will hear from us the day before and on the day.', tag: 'welcome', url: './' }, env, 600);
     return res.ok ? json({ ok: true }) : json({ error: 'push failed', status: res.status }, 502);
+  }
+
+  if (path === '/api/schedule' && request.method === 'DELETE') {
+    await env.DB.prepare('DELETE FROM reminders WHERE endpoint = ?').bind(sub.endpoint).run();
+    return json({ ok: true });
   }
 
   if (path === '/api/schedule' && request.method === 'PUT') {

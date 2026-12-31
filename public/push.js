@@ -34,8 +34,16 @@ export async function sync(people, time) {
   return true;
 }
 
-export async function test() {
+export async function welcome() {
   const sub = await subscription();
-  if (!sub) throw new Error('Turn on notifications first.');
-  await api('test', 'POST', { subscription: sub.toJSON() });
+  if (sub) await api('welcome', 'POST', { subscription: sub.toJSON() });
 }
+
+export async function disable() {
+  const sub = await subscription();
+  if (!sub) return;
+  await api('schedule', 'DELETE', { subscription: sub.toJSON() });
+  await sub.unsubscribe();
+}
+
+export const parseMessy = async text => (await api('parse', 'POST', { text })).people;
